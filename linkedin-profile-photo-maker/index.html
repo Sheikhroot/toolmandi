@@ -77,7 +77,7 @@ $('#bgSel').addEventListener('change', applyBg);
 $('#tol').addEventListener('input', applyBg);
 setupDrop($('#drop'), $('#file'), async function(files){
   var loaded=await loadImageFromFile(files[0]);
-  $('#drop').innerHTML='<b>✅ '+files[0].name+'</b><p>tap to change photo</p>';
+  $('#drop').innerHTML='<b>✅ '+tmText(files[0].name)+'</b><p>tap to change photo</p>';
   $('#stageWrap').style.display='block';
   studio.setImage(loaded.img); $('#zoom').value=1;
 });

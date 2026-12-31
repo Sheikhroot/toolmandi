@@ -73,7 +73,7 @@ function setSize(w,h){ OW=w; OH=h; stage.width=w; stage.height=h; panX=0; panY=0
 document.querySelectorAll('#sizes .chip').forEach(function(c){ c.addEventListener('click', function(){ document.querySelectorAll('#sizes .chip').forEach(function(x){x.classList.remove('on');}); c.classList.add('on'); setSize(+c.dataset.w, +c.dataset.h); }); });
 setupDrop($('#drop'), $('#file'), async function(files){
   var loaded=await loadImageFromFile(files[0]); img=loaded.img;
-  $('#drop').innerHTML='<b>✅ '+files[0].name+'</b><p>tap to change photo</p>';
+  $('#drop').innerHTML='<b>✅ '+tmText(files[0].name)+'</b><p>tap to change photo</p>';
   $('#stageWrap').style.display='block';
   setSize(OW,OH);
 });

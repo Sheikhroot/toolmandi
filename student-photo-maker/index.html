@@ -88,7 +88,7 @@ $('#tol').addEventListener('input', applyBg);
 document.querySelectorAll('#sizes .chip').forEach(function(c){ c.addEventListener('click', function(){ document.querySelectorAll('#sizes .chip').forEach(function(x){x.classList.remove('on');}); c.classList.add('on'); studio.setSize(+c.dataset.w, +c.dataset.h); $('#zoom').value=1; }); });
 setupDrop($('#drop'), $('#file'), async function(files){
   var loaded=await loadImageFromFile(files[0]);
-  $('#drop').innerHTML='<b>✅ '+files[0].name+'</b><p>tap to change photo</p>';
+  $('#drop').innerHTML='<b>✅ '+tmText(files[0].name)+'</b><p>tap to change photo</p>';
   $('#stageWrap').style.display='block';
   studio.setImage(loaded.img); $('#zoom').value=1; applyBg();
 });

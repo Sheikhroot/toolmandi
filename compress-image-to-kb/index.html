@@ -72,7 +72,7 @@ setupDrop($('#drop'), $('#file'), async function(files){
   currentFile=files[0];
   var loaded=await loadImageFromFile(currentFile);
   currentImg=loaded.img;
-  $('#drop').innerHTML='<b>✅ '+currentFile.name+'</b><p>'+loaded.img.naturalWidth+' × '+loaded.img.naturalHeight+' px · '+fmtKB(currentFile.size)+' — tap to change</p>';
+  $('#drop').innerHTML='<b>✅ '+tmText(currentFile.name)+'</b><p>'+loaded.img.naturalWidth+' × '+loaded.img.naturalHeight+' px · '+fmtKB(currentFile.size)+' — tap to change</p>';
   $('#go').disabled=false;
   $('#result').className='result';
 });
