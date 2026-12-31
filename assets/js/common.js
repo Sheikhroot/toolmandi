@@ -20,5 +20,5 @@ function tmHeader(root){
  document.write(`<header class="mast"><div class="wrap"><a class="mark" href="${home}"><i></i>Tool<span>Mandi</span></a><nav><a href="${home}#all">All tools</a><a href="${home}#saved">♡ Saved</a><a href="${home}#faq">FAQ</a></nav></div></header>`)
 }
 function tmFooter(root){
- document.write(`<footer class="site"><div class="wrap">ToolMandi &nbsp; / &nbsp; 14 free tools &nbsp; · &nbsp; <a href="${root}index.html">Browse all tools</a></div></footer>`)
+ document.write(`<footer class="site"><div class="wrap">ToolMandi &nbsp; / &nbsp; 22 free tools &nbsp; · &nbsp; <a href="${root}index.html">Browse all tools</a></div></footer>`)
 }
