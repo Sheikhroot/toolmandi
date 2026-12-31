@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<script src="../assets/js/common.js"></script>
+<script src="../assets/js/common.js?v=20261231-upload2"></script>
 <script>tmHeader('../');</script>
 <main><div class="wrap">
 <h1 class="page">Image Converter</h1>
@@ -18,7 +18,7 @@
 
 <div class="toolbox">
   <div class="drop" id="drop"><b>🖼️ Tap to choose images</b><p>or drag &amp; drop — you can select many at once</p></div>
-  <input type="file" id="file" accept="image/*" multiple hidden>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple hidden>
   <div class="row">
     <div class="field"><label>Convert to</label><select id="fmt"><option value="image/jpeg">JPG — smallest, for forms &amp; photos</option><option value="image/png">PNG — sharp, keeps transparency</option><option value="image/webp">WebP — modern, small for websites</option></select></div>
     <button class="btn" id="go" disabled>Convert All</button>
