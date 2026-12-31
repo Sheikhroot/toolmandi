@@ -54,7 +54,7 @@
 <script src="../assets/js/jspdf.umd.min.js"></script>
 <script>
 var files=[];
-setupDrop($('#drop'), $('#file'), function(f){ files=Array.prototype.slice.call(f); $('#list').innerHTML=files.map(function(x){ return '<div><span>'+x.name+'</span><span class="small">'+fmtKB(x.size)+'</span></div>'; }).join(''); if(files.length) $('#drop').innerHTML='<b>✅ '+files.length+' image(s) selected</b><p>tap to change selection</p>'; $('#go').disabled=files.length===0; });
+setupDrop($('#drop'), $('#file'), function(f){ files=Array.prototype.slice.call(f); $('#list').innerHTML=files.map(function(x){ return '<div><span>'+tmText(x.name)+'</span><span class="small">'+fmtKB(x.size)+'</span></div>'; }).join(''); if(files.length) $('#drop').innerHTML='<b>✅ '+files.length+' image(s) selected</b><p>tap to change selection</p>'; $('#go').disabled=files.length===0; });
 function fileToDataURL(file){ return new Promise(function(res){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.readAsDataURL(file); }); }
 $('#go').addEventListener('click', async function(){
   var btn=$('#go'); btn.disabled=true; btn.textContent='Creating…';

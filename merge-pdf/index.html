@@ -56,7 +56,7 @@ setupDrop($('#drop'), $('#file'), function(f){
 });
 function renderList(){
   $('#list').innerHTML=files.map(function(f,i){
-    return '<div><span>'+(i+1)+'. '+f.name+' <span class="small">('+fmtKB(f.size)+')</span></span><span><button class="chip" data-mv="-1" data-i="'+i+'">↑</button> <button class="chip" data-mv="1" data-i="'+i+'">↓</button> <button class="chip" data-rm="'+i+'">✕</button></span></div>';
+    return '<div><span>'+(i+1)+'. '+tmText(f.name)+' <span class="small">('+fmtKB(f.size)+')</span></span><span><button class="chip" data-mv="-1" data-i="'+i+'">↑</button> <button class="chip" data-mv="1" data-i="'+i+'">↓</button> <button class="chip" data-rm="'+i+'">✕</button></span></div>';
   }).join('') || '<p class="small">No files yet.</p>';
   $('#list').querySelectorAll('button[data-mv]').forEach(function(b){ b.addEventListener('click', function(){ var i=+b.dataset.i, j=i+(+b.dataset.mv); if(j<0||j>=files.length) return; var t=files[i]; files[i]=files[j]; files[j]=t; renderList(); }); });
   $('#list').querySelectorAll('button[data-rm]').forEach(function(b){ b.addEventListener('click', function(){ files.splice(+b.dataset.rm,1); renderList(); $('#go').disabled=files.length<2; }); });

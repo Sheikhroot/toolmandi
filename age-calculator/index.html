@@ -52,15 +52,20 @@ $('#go').addEventListener('click', function(){
   if(!dobVal){ box.className='result show bad'; box.textContent='Please choose a date of birth first.'; return; }
   var dob=new Date(dobVal+'T00:00:00'), on=onVal? new Date(onVal+'T00:00:00') : new Date();
   if(dob>on){ box.className='result show bad'; box.textContent='The date of birth is after the "age on" date. Check the dates.'; return; }
-  var y=on.getFullYear()-dob.getFullYear(), m=on.getMonth()-dob.getMonth(), d=on.getDate()-dob.getDate();
-  if(d<0){ m--; var prev=new Date(on.getFullYear(), on.getMonth(), 0); d+=prev.getDate(); }
-  if(m<0){ y--; m+=12; }
-  var totalDays=Math.floor((on-dob)/86400000);
-  var next=new Date(on.getFullYear(), dob.getMonth(), dob.getDate());
-  if(next<on) next=new Date(on.getFullYear()+1, dob.getMonth(), dob.getDate());
-  var toNext=Math.ceil((next-on)/86400000);
+  on.setHours(0,0,0,0);
+  function monthAt(n){
+    const t=new Date(dob);t.setDate(1);t.setMonth(t.getMonth()+n)
+    const end=new Date(t);end.setMonth(end.getMonth()+1,0)
+    t.setDate(Math.min(dob.getDate(),end.getDate()));return t
+  }
+  function days(a,b){return Math.round((b-a)/86400000)}
+  let count=(on.getFullYear()-dob.getFullYear())*12+on.getMonth()-dob.getMonth()
+  if(monthAt(count)>on)count--
+  let y=Math.floor(count/12),m=count%12,d=days(monthAt(count),on),totalDays=days(dob,on)
+  let next=monthAt(y*12);if(next<on)next=monthAt((y+1)*12)
+  let toNext=days(on,next)
   box.className='result show';
-  box.innerHTML='<div class="stats"><div><span class="small">Exact age</span><b>'+y+' years, '+m+' months, '+d+' days</b></div><div><span class="small">Total days</span><b>'+totalDays.toLocaleString()+'</b></div><div><span class="small">Born on</span><b>'+DAYS[dob.getDay()]+'</b></div><div><span class="small">Next birthday</span><b>'+(toNext===0?'Today! 🎉':'in '+toNext+' days')+'</b></div></div>';
+  box.innerHTML='<div class="stats"><div><span class="small">Exact age</span><b>'+y+(y===1?' year, ':' years, ')+m+(m===1?' month, ':' months, ')+d+(d===1?' day':' days')+'</b></div><div><span class="small">Total days</span><b>'+totalDays.toLocaleString()+'</b></div><div><span class="small">Born on</span><b>'+DAYS[dob.getDay()]+'</b></div><div><span class="small">Next birthday</span><b>'+(toNext===0?'Today! 🎉':'in '+toNext+' days')+'</b></div></div>';
 });
 </script>
 </body>

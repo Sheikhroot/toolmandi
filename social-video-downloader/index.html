@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Video Downloader — Facebook, Instagram, YouTube, TikTok | ToolMandi</title>
+<meta name="description" content="Download your own or authorised public videos from Facebook, Instagram, YouTube, X, Pinterest and TikTok with ToolMandi Social.">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.social-hero{padding:38px 0 8px}.social-hero small{font-weight:800;letter-spacing:1.6px;color:#6643d8}
+.social-hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:10px 0}
+.social-hero p{color:var(--muted);font-size:18px;max-width:680px}
+.platforms{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.platforms span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700}
+.platforms span.on{background:var(--ink);color:#fff}
+.downloader{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 9px 26px #1e15530a}
+.downloader label{font-weight:750;display:block;margin-bottom:8px}
+.urlrow{display:flex;gap:10px}.urlrow input{flex:1;min-width:0;padding:16px;border:1.5px solid var(--line);border-radius:12px;font:16px DM,Arial}
+.urlrow button,.paste{border:0;border-radius:12px;padding:16px 24px;font:750 16px DM,Arial;cursor:pointer}
+.urlrow button{background:#6643d8;color:#fff}.urlrow button:disabled{opacity:.45;cursor:not-allowed}
+.paste{background:#eeeaff;color:#4b2ea6}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.opts select{padding:10px;border:1px solid var(--line);border-radius:10px;font:600 15px DM,Arial}
+.status{margin-top:18px;border-radius:12px;padding:15px 17px;background:#fff8e6;border:1px solid #f0d48a;line-height:1.5}
+.status.err{background:#fff0f5;border-color:#f3b8cc}.status.ok{background:#eafff3;border-color:#9fe3bb}
+.note{color:var(--muted);font-size:14px;line-height:1.55;margin-top:16px}
+@media(max-width:640px){.urlrow{flex-direction:column}.urlrow button,.paste{width:100%}.downloader{padding:18px}}
+</style>
+</head>
+<body>
+<script src="../assets/js/common.js"></script>
+<script>tmHeader('../');</script>
+<main class="wrap">
+<section class="social-hero">
+<small>TOOLMANDI · SOCIAL</small>
+<h1>Social Video Downloader</h1>
+<p>Paste a public video link from your favourite platform. For your own videos and authorised public media only.</p>
+<div class="platforms" id="platforms">
+<span data-p="facebook">Facebook</span><span data-p="instagram">Instagram</span><span data-p="youtube">YouTube</span><span data-p="x">X</span><span data-p="pinterest">Pinterest</span><span data-p="tiktok">TikTok</span>
+</div>
+</section>
+
+<section class="downloader" aria-label="Video downloader">
+<label for="url">Video link</label>
+<div class="urlrow">
+<input id="url" type="url" inputmode="url" placeholder="Paste Facebook, Instagram, YouTube, X, Pinterest or TikTok link" autocomplete="off">
+<button class="paste" id="paste" type="button">Paste</button>
+<button id="go" type="button" disabled>Download</button>
+</div>
+<div class="opts">
+<label>Quality
+<select id="quality"><option value="best">Best available</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option><option value="audio">Audio only</option></select>
+</label>
+<span id="detected" aria-live="polite"></span>
+</div>
+<div class="status" id="status" role="status">
+<b>Service connecting soon.</b> The download server is ready and tested, but it is not connected to this page yet — so no download will start from here today. This notice will disappear once the secure server connection is switched on.
+</div>
+<p class="note">Only download videos you own or have permission to save. Private, login-only and restricted videos are not supported. Your link is sent to the ToolMandi server only when you press Download after the service is connected; it is not stored.</p>
+</section>
+
+<section class="doc">
+<h2>How it will work</h2>
+<p>1. Copy the video link from Facebook, Instagram, YouTube, X, Pinterest or TikTok.<br>
+2. Paste it above and choose a quality.<br>
+3. Press Download — the file saves to your phone or computer.</p>
+<h2>Why a server?</h2>
+<p>Unlike ToolMandi's image and PDF tools, which run fully in your browser, social video downloading needs a small server to fetch and prepare the file. The server key stays on the server — never in this page.</p>
+</section>
+</main>
+<script>tmFooter('../');</script>
+<script>
+(function(){
+  // Public proxy endpoint only. The backend secret NEVER lives in frontend code:
+  // it stays in the Worker/Render environment (see server/social-proxy-worker.js).
+  var API_BASE = ""; // e.g. "/api/social" once the Worker proxy is deployed
+  var HOSTS = {
+    facebook:["facebook.com","fb.watch","m.facebook.com","www.facebook.com"],
+    instagram:["instagram.com","www.instagram.com"],
+    youtube:["youtube.com","www.youtube.com","youtu.be","m.youtube.com","music.youtube.com"],
+    x:["x.com","www.x.com","twitter.com","www.twitter.com"],
+    pinterest:["pinterest.com","www.pinterest.com","pin.it"],
+    tiktok:["tiktok.com","www.tiktok.com","vm.tiktok.com","vt.tiktok.com"]
+  };
+  var input=document.getElementById('url'), go=document.getElementById('go'),
+      status=document.getElementById('status'), detected=document.getElementById('detected'),
+      chips=[].slice.call(document.querySelectorAll('#platforms span'));
+  function platformOf(value){
+    try{
+      var host=new URL(value.trim()).hostname.toLowerCase();
+      for(var p in HOSTS){ if(HOSTS[p].indexOf(host)>-1) return p; }
+    }catch(e){}
+    return null;
+  }
+  function render(){
+    var p=platformOf(input.value);
+    chips.forEach(function(c){ c.classList.toggle('on', c.dataset.p===p); });
+    detected.textContent = p ? ("Detected: "+p.charAt(0).toUpperCase()+p.slice(1)) : (input.value.trim() ? "Link not recognised yet" : "");
+    go.disabled = !(p && API_BASE);
+    if(p && !API_BASE){
+      status.className='status';
+      status.innerHTML='<b>'+p.charAt(0).toUpperCase()+p.slice(1)+' link recognised.</b> The download server is not connected to this page yet, so the Download button stays off. No fake download — it will switch on with the secure server connection.';
+    }
+  }
+  input.addEventListener('input', render);
+  document.getElementById('paste').onclick=function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){ input.value=t; render(); input.focus(); })
+      .catch(function(){ input.focus(); status.className='status err'; status.textContent='Paste was blocked by the browser. Long-press the box and tap Paste.'; });
+    } else { input.focus(); }
+  };
+  go.onclick=function(){
+    var p=platformOf(input.value); if(!p || !API_BASE) return;
+    go.disabled=true; status.className='status'; status.textContent='Preparing your download… free servers can take a little while to wake up.';
+    fetch(API_BASE+'/download',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:input.value.trim(),quality:document.getElementById('quality').value})})
+    .then(function(r){ if(!r.ok) throw new Error('Server said '+r.status); return r.blob(); })
+    .then(function(blob){
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='toolmandi-'+p+(document.getElementById('quality').value==='audio'?'.mp3':'.mp4');
+      document.body.appendChild(a); a.click(); a.remove();
+      status.className='status ok'; status.textContent='Download started. Check your downloads folder.';
+    })
+    .catch(function(e){ status.className='status err'; status.textContent='Download failed ('+e.message+'). The video may be private or the platform may be blocking it. Try again in a minute.'; })
+    .finally(function(){ render(); });
+  };
+  render();
+})();
+</script>
+</body>
+</html>
